@@ -1,0 +1,17 @@
+[
+  {
+    "id": "town_news",
+    "name": "Exampletown news",
+    "kind": "feed",
+    "topic": "news",
+    "url": "https://www.example.gov/news.rss"
+  },
+  {
+    "id": "school_flyers",
+    "name": "Example schools flyers",
+    "kind": "page",
+    "topic": "schools",
+    "url": "https://schools.example.org/flyers",
+    "match": "\\.pdf$"
+  }
+]

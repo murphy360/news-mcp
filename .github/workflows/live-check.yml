@@ -1,0 +1,29 @@
+# Reads the real default sources and prints the answers (scripts/live-check.ts). Manual, and on a pull request
+# that changes a parser or the sources, because the sites can be down and CI's tests must not depend on them.
+name: live-check
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/parse.ts"
+      - "src/sources.ts"
+      - "scripts/live-check.ts"
+      - ".github/workflows/live-check.yml"
+permissions:
+  contents: read
+concurrency:
+  group: live-check-${{ github.ref }}
+  cancel-in-progress: true
+# Actions minutes ran out: every job runs on the dontpanic runner (repo-ci). CI_RUNNER=ubuntu-latest falls back.
+jobs:
+  live:
+    runs-on: ${{ vars.CI_RUNNER || 'repo-ci' }}
+    # No take-ownership step here: the job runs in a root container without Docker, so its checkout can replace
+    # any file, and the next job on the runner takes back what this one leaves.
+    timeout-minutes: 10
+    container: node:26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+      - name: Read every default source
+        run: npx tsx scripts/live-check.ts

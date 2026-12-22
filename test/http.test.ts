@@ -75,6 +75,9 @@ test("OAuth sign-in, then tools over HTTP", async () => {
       resource: `https://host.example${BASE}`,
     });
   assert.equal(page.status, 200, page.text);
+  assert.match(page.text, /<h1>News access<\/h1>/);
+  assert.match(page.text, /on <b>host\.example\/mcp\/news<\/b>/);
+  assert.doesNotMatch(page.text, /Signal/);
   const requestId = /name="request_id" value="([^"]+)"/.exec(page.text)![1];
   const ok = await request(app)
     .post(`${BASE}/login`)
